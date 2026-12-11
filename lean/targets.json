@@ -24,6 +24,30 @@
           "value": "Shannon 猜想了迭代圆交点构造中顶点数的封闭公式(OEIS A374338)。Markey 记录了相关的三、四、五个种子的计数公式(A400699–A400701),Pfoertner 观察到五种子计数与圆计数之间的一个关系。本文证明了所有这些结论。\n\n先把圆过程化归为三角格上从两个种子出发的双邻点增长(c2);然后在剪切坐标下把增长所得集合刻画为(带条带截断的)六边形(c3、c4),并对该六边形中的格点计数。对 2、3、4、5 个种子计算即得 Shannon 公式和 Markey 公式,比较 5 种子与 2 种子的计数得到 Pfoertner 关系。"
         }
       },
+      "review": {
+        "boundary_cases": "$n=0$ is excluded from the Shannon formula ($a(0)=2$ while the formula gives 0); $n=0$ is included in the $s_3$, $s_4$ formulas (with the $n>0$ exception for $s_3$); $s_5$ formula only for $n\\ge2$, with $s_5(0),s_5(1)$ given separately.",
+        "correspondence": {
+          "conclusion": "$a(n)=s_2(n)$ ($n\\ge0$); $a(n)=(3n^2+5n+c_{n\\bmod 3})/3$ ($n\\ge1$); $s_3(n)=n^2+3n+1$ if $n>0$ and $3\\mid n$, else $n^2+3n+3$ ($n\\ge0$); $s_4(n)=(3n^2+13n+12+2(n\\bmod3))/3$ ($n\\ge0$); $s_5(0)=5$, $s_5(1)=13$, and for $n\\ge2$, $s_5(n)=(3n^2+17n+25-2((n-1)\\bmod 3))/3=a(n)+4n+7$.",
+          "correspondence": "The circle process `circleV` (V_0={a,b}, R=‖a-b‖, adjoin p with ‖p-u‖=‖p-v‖=R for distinct u,v ∈ V_n, retaining V_n) and `seedGrowth` (S_m(0)={(j,0):0≤j<m}, adjoin sites with two distinct D-neighbours) are defined from Section 1, not from the formulas; since D=-D, the encoding `q₁ - p ∈ axialDirs` is the same neighbour relation. Each clause of Theorem 1 is present with the source ranges: a(n)=s_2(n) for all n, Shannon's formula for 1≤n with c=(0,4,2) via `shannonC (n % 3)`, s_3 with the `0 < n ∧ 3 ∣ n` exception for all n, s_4 for all n, s_5(0)=5, s_5(1)=13, the s_5 closed form for n≥2 (the ℕ subtraction n-1 is exact there), and s_5(n)=a(n)+4n+7 for n≥2. The /3 formulas are read in ℚ, so there is no ℕ-division truncation. `ncard` is faithful because every V_n and S_m(n) is finite.",
+          "definitions": "Circle process: for distinct points $a\\ne b$ of the Euclidean plane (identified with $\\mathbb C$), $R=|a-b|$, $V_0=\\{a,b\\}$, $V_{n+1}=V_n\\cup\\{p: |p-u|=|p-v|=R$ for distinct $u,v\\in V_n\\}$, and $a(n)=|V_n|$. Lattice growth: axial coordinates $\\mathbb Z^2$, directions $D=\\{(1,0),(0,1),(-1,1),(-1,0),(0,-1),(1,-1)\\}$; $S_m(0)=\\{(j,0):0\\le j<m\\}$; $S_m(n+1)$ = $S_m(n)$ together with every site $p$ having at least two distinct neighbors $p+d$ ($d\\in D$) in $S_m(n)$; $s_m(n)=|S_m(n)|$. $(c_0,c_1,c_2)=(0,4,2)$.",
+          "hypotheses": "$a\\ne b$ only (any pair of distinct starting points).",
+          "reviewer": "site-review-CjnCetKMoJThki1oBV2epixPcgjom_FZt_kdC2pw00U",
+          "scope": "Original curated target direct-3b5c3ac09e30f09b04f61b1d / written-result only. Source classification and authors retained. No formal proof or new authorship is asserted.",
+          "source_statement": "Circle process: for distinct points $a\\ne b$ in the plane $\\mathbb C$, let $R=|a-b|$, $V_0=\\{a,b\\}$, $V_{n+1}=V_n\\cup\\{p:|p-u|=|p-v|=R \\text{ for distinct } u,v\\in V_n\\}$, and $a(n)=|V_n|$. Lattice growth: on $\\mathbb Z^2$ (axial coordinates) with directions $D=\\{(1,0),(0,1),(-1,1),(-1,0),(0,-1),(1,-1)\\}$, let $S_m(0)=\\{(j,0):0\\le j<m\\}$ and let $S_m(n+1)$ be $S_m(n)$ together with every site having at least two distinct neighbors $p+d$ ($d\\in D$) in $S_m(n)$; put $s_m(n)=|S_m(n)|$. Let $(c_0,c_1,c_2)=(0,4,2)$. Then for all distinct $a,b$: $a(n)=s_2(n)$ for all $n\\ge0$; for $n\\ge1$, $a(n)=(3n^2+5n+c_{n\\bmod 3})/3$. For all $n\\ge0$: $s_3(n)=n^2+3n+1$ if $n>0$ and $3\\mid n$, and $s_3(n)=n^2+3n+3$ otherwise; $s_4(n)=(3n^2+13n+12+2(n\\bmod 3))/3$. Finally $s_5(0)=5$, $s_5(1)=13$, and for $n\\ge2$, $s_5(n)=(3n^2+17n+25-2((n-1)\\bmod 3))/3=a(n)+4n+7$. (The Shannon formula is not claimed at $n=0$, where $a(0)=2$.)"
+        },
+        "dependencies": "Lemma lem:circle (circle intersections lie in the lattice), Theorem thm:shape (hexagon shape), and the counting of $Q_L$ and $C(n)$ in Section 4; direct counts $s_m(0)=m$, $s_m(1)=3m-2$.",
+        "domains": "$a,b\\in\\mathbb C$ (the Euclidean plane); $n\\in\\mathbb N$; counts are natural numbers, formulas with division by 3 are read in $\\mathbb Q$ (they are integers).",
+        "evidence": {
+          "audit_sha256": "3a91dc25ac121b5a52b933af308920f8543f6c34e29b76ba9f0bb66970d144a8",
+          "owner_pull_request": 1,
+          "proposal_sha256": "78059f932dc311a3ac84e7d2b3ec61c9bcf6eef261d87c78a01bcb8e6ee416a0"
+        },
+        "nonvacuity": "Any distinct $a,b$ (e.g. $0,1$) satisfy the hypothesis; the source lists $a(0)=2$, $a(1)=4$, $a(2)=8$, matching the formula at $n=1,2$.",
+        "preparer": "site-publication-ed326efb137362d84829602cfd562ac2637871a4",
+        "reviewer": "site-review-CjnCetKMoJThki1oBV2epixPcgjom_FZt_kdC2pw00U",
+        "source_sha256": "62b387b8f6a72065210f46fc62a8b6fcfecf0bc35fdc54bb34f629eb2d3826e4",
+        "target_digest": "54f06b2c4e2b758418f80eb898b6132bf27061ae9d2f1b8a1d0055711cd889ba"
+      },
       "source": {
         "authors": [
           "Haobo Ma",
@@ -35,7 +59,7 @@
         "revision": "ed326efb137362d84829602cfd562ac2637871a4",
         "sha256": "62b387b8f6a72065210f46fc62a8b6fcfecf0bc35fdc54bb34f629eb2d3826e4"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "54f06b2c4e2b758418f80eb898b6132bf27061ae9d2f1b8a1d0055711cd889ba"
     }
   }
