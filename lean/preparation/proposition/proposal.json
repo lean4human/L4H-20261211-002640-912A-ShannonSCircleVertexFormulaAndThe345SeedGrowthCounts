@@ -1,0 +1,76 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Circle process: for distinct points $a\\ne b$ in the plane $\\mathbb C$, let $R=|a-b|$, $V_0=\\{a,b\\}$, $V_{n+1}=V_n\\cup\\{p:|p-u|=|p-v|=R \\text{ for distinct } u,v\\in V_n\\}$, and $a(n)=|V_n|$. Lattice growth: on $\\mathbb Z^2$ (axial coordinates) with directions $D=\\{(1,0),(0,1),(-1,1),(-1,0),(0,-1),(1,-1)\\}$, let $S_m(0)=\\{(j,0):0\\le j<m\\}$ and let $S_m(n+1)$ be $S_m(n)$ together with every site having at least two distinct neighbors $p+d$ ($d\\in D$) in $S_m(n)$; put $s_m(n)=|S_m(n)|$. Let $(c_0,c_1,c_2)=(0,4,2)$. Then for all distinct $a,b$: $a(n)=s_2(n)$ for all $n\\ge0$; for $n\\ge1$, $a(n)=(3n^2+5n+c_{n\\bmod 3})/3$. For all $n\\ge0$: $s_3(n)=n^2+3n+1$ if $n>0$ and $3\\mid n$, and $s_3(n)=n^2+3n+3$ otherwise; $s_4(n)=(3n^2+13n+12+2(n\\bmod 3))/3$. Finally $s_5(0)=5$, $s_5(1)=13$, and for $n\\ge2$, $s_5(n)=(3n^2+17n+25-2((n-1)\\bmod 3))/3=a(n)+4n+7$. (The Shannon formula is not claimed at $n=0$, where $a(0)=2$.)",
+      "id": "curated-target",
+      "lean_fragment": "import Mathlib\n\n-- Section 1 of note.tex: one step of the fixed-radius circle construction.\n-- V_{n+1} = V_n ∪ {p : |p-u| = |p-v| = R for distinct u,v ∈ V_n}; the plane is ℂ.\ndef circleStep (R : ℝ) (V : Set ℂ) : Set ℂ :=\n  V ∪ {p | ∃ u ∈ V, ∃ v ∈ V, u ≠ v ∧ ‖p - u‖ = R ∧ ‖p - v‖ = R}\n\n-- V_0 = {a, b}, R = |a - b|.\ndef circleV (a b : ℂ) : ℕ → Set ℂ\n  | 0 => {a, b}\n  | n + 1 => circleStep ‖a - b‖ (circleV a b n)\n\n-- The six axial directions D.\ndef axialDirs : Set (ℤ × ℤ) := {(1, 0), (0, 1), (-1, 1), (-1, 0), (0, -1), (1, -1)}\n\n-- Two-neighbor growth: retain S and adjoin each site with at least two distinct\n-- neighbors in S.\ndef growStep (S : Set (ℤ × ℤ)) : Set (ℤ × ℤ) :=\n  S ∪ {p | ∃ q₁ ∈ S, ∃ q₂ ∈ S, q₁ ≠ q₂ ∧ q₁ - p ∈ axialDirs ∧ q₂ - p ∈ axialDirs}\n\n-- S_m(0) = {(j,0) : 0 ≤ j < m}, S_m(n+1) = growStep (S_m(n)).\ndef seedGrowth (m : ℕ) : ℕ → Set (ℤ × ℤ)\n  | 0 => {p | ∃ j : ℕ, j < m ∧ p = ((j : ℤ), 0)}\n  | n + 1 => growStep (seedGrowth m n)\n\n-- s_m(n) = |S_m(n)|.\nnoncomputable def sCount (m n : ℕ) : ℕ := (seedGrowth m n).ncard\n\n-- (c_0, c_1, c_2) = (0, 4, 2)\ndef shannonC (r : ℕ) : ℚ := if r = 0 then 0 else if r = 1 then 4 else 2\n\ndef wishpool_target_prop : Prop :=\n  (∀ a b : ℂ, a ≠ b → ∀ n : ℕ,\n      (circleV a b n).ncard = sCount 2 n ∧\n      (1 ≤ n → ((circleV a b n).ncard : ℚ) =\n          (3 * (n : ℚ) ^ 2 + 5 * n + shannonC (n % 3)) / 3) ∧\n      (2 ≤ n → (sCount 5 n : ℚ) = (circleV a b n).ncard + 4 * n + 7)) ∧\n  (∀ n : ℕ, (sCount 3 n : ℤ) =\n      (n : ℤ) ^ 2 + 3 * n + (if 0 < n ∧ 3 ∣ n then 1 else 3)) ∧\n  (∀ n : ℕ, (sCount 4 n : ℚ) =\n      (3 * (n : ℚ) ^ 2 + 13 * n + 12 + 2 * ((n % 3 : ℕ) : ℚ)) / 3) ∧\n  sCount 5 0 = 5 ∧ sCount 5 1 = 13 ∧\n  (∀ n : ℕ, 2 ≤ n → (sCount 5 n : ℚ) =\n      (3 * (n : ℚ) ^ 2 + 17 * n + 25 - 2 * (((n - 1) % 3 : ℕ) : ℚ)) / 3)\n",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "written-result",
+  "producer_operation": "site-publication-ed326efb137362d84829602cfd562ac2637871a4",
+  "reading": {
+    "en": {
+      "contribution": "The circle process is reduced to two-neighbor growth on the triangular lattice from two seeds (c2). The grown set is then described as a (strip-clipped) hexagon in sheared coordinates (c3, c4), and the lattice points of this hexagon are counted. Evaluating the counts for 2, 3, 4 and 5 seeds gives Shannon's formula and Markey's formulas, and comparing the 5-seed and 2-seed counts gives Pfoertner's relation.",
+      "credit": "Proved by Haobo Ma and Wenlin Zhang. The formulas were conjectured by S. R. Shannon (A374338, 2024) and recorded by A. Markey (A400699–A400701, 2026); the five-seed relation was observed by H. Pfoertner; Xausa's zero-index correction for the three-seed formula is also used.",
+      "motivation": "Shannon conjectured closed formulas for the number of vertices in the iterated circle-intersection construction (OEIS A374338). Markey recorded formulas for related three-, four- and five-seed counts (A400699–A400701), and Pfoertner observed a relation between the five-seed count and the circle count. The paper proves all of these.",
+      "statement": "Circle process: for distinct points $a\\ne b$ in the plane $\\mathbb C$, let $R=|a-b|$, $V_0=\\{a,b\\}$, $V_{n+1}=V_n\\cup\\{p:|p-u|=|p-v|=R \\text{ for distinct } u,v\\in V_n\\}$, and $a(n)=|V_n|$. Lattice growth: on $\\mathbb Z^2$ (axial coordinates) with directions $D=\\{(1,0),(0,1),(-1,1),(-1,0),(0,-1),(1,-1)\\}$, let $S_m(0)=\\{(j,0):0\\le j<m\\}$ and let $S_m(n+1)$ be $S_m(n)$ together with every site having at least two distinct neighbors $p+d$ ($d\\in D$) in $S_m(n)$; put $s_m(n)=|S_m(n)|$. Let $(c_0,c_1,c_2)=(0,4,2)$. Then for all distinct $a,b$: $a(n)=s_2(n)$ for all $n\\ge0$; for $n\\ge1$, $a(n)=(3n^2+5n+c_{n\\bmod 3})/3$. For all $n\\ge0$: $s_3(n)=n^2+3n+1$ if $n>0$ and $3\\mid n$, and $s_3(n)=n^2+3n+3$ otherwise; $s_4(n)=(3n^2+13n+12+2(n\\bmod 3))/3$. Finally $s_5(0)=5$, $s_5(1)=13$, and for $n\\ge2$, $s_5(n)=(3n^2+17n+25-2((n-1)\\bmod 3))/3=a(n)+4n+7$. (The Shannon formula is not claimed at $n=0$, where $a(0)=2$.)",
+      "title": "Shannon's circle-vertex formula and the 3-, 4-, 5-seed growth counts"
+    },
+    "zh": {
+      "contribution": "先把圆过程化归为三角格上从两个种子出发的双邻点增长(c2);然后在剪切坐标下把增长所得集合刻画为(带条带截断的)六边形(c3、c4),并对该六边形中的格点计数。对 2、3、4、5 个种子计算即得 Shannon 公式和 Markey 公式,比较 5 种子与 2 种子的计数得到 Pfoertner 关系。",
+      "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。这些公式由 S. R. Shannon 猜想(A374338,2024),并由 A. Markey 记录(A400699–A400701,2026);五种子关系由 H. Pfoertner 观察得到;三种子公式中还用到了 Xausa 对零下标的修正。",
+      "motivation": "Shannon 猜想了迭代圆交点构造中顶点数的封闭公式(OEIS A374338)。Markey 记录了相关的三、四、五个种子的计数公式(A400699–A400701),Pfoertner 观察到五种子计数与圆计数之间的一个关系。本文证明了所有这些结论。",
+      "statement": "圆过程:对平面 $\\mathbb C$ 中不同的点 $a\\ne b$,令 $R=|a-b|$,$V_0=\\{a,b\\}$,$V_{n+1}=V_n\\cup\\{p:对 V_n 中某两个不同的点 u,v,有 |p-u|=|p-v|=R\\}$,并记 $a(n)=|V_n|$。格点增长:在 $\\mathbb Z^2$(轴坐标)上取方向集 $D=\\{(1,0),(0,1),(-1,1),(-1,0),(0,-1),(1,-1)\\}$,令 $S_m(0)=\\{(j,0):0\\le j<m\\}$,$S_m(n+1)$ 为 $S_m(n)$ 加上所有在 $S_m(n)$ 中至少有两个不同邻点 $p+d$($d\\in D$)的格点;记 $s_m(n)=|S_m(n)|$。设 $(c_0,c_1,c_2)=(0,4,2)$。则对任意不同的 $a,b$:对所有 $n\\ge0$ 有 $a(n)=s_2(n)$;对 $n\\ge1$ 有 $a(n)=(3n^2+5n+c_{n\\bmod 3})/3$。对所有 $n\\ge0$:当 $n>0$ 且 $3\\mid n$ 时 $s_3(n)=n^2+3n+1$,否则 $s_3(n)=n^2+3n+3$;$s_4(n)=(3n^2+13n+12+2(n\\bmod 3))/3$。最后,$s_5(0)=5$,$s_5(1)=13$,且对 $n\\ge2$ 有 $s_5(n)=(3n^2+17n+25-2((n-1)\\bmod 3))/3=a(n)+4n+7$。(Shannon 公式不对 $n=0$ 断言,因为 $a(0)=2$。)",
+      "title": "Shannon 圆顶点公式及 3、4、5 个种子的增长计数"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-002640-912A-ShannonSCircleVertexFormulaAndThe345SeedGrowthCounts",
+  "review_scope": {
+    "boundary_cases": "$n=0$ is excluded from the Shannon formula ($a(0)=2$ while the formula gives 0); $n=0$ is included in the $s_3$, $s_4$ formulas (with the $n>0$ exception for $s_3$); $s_5$ formula only for $n\\ge2$, with $s_5(0),s_5(1)$ given separately.",
+    "correspondence": {
+      "conclusion": "$a(n)=s_2(n)$ ($n\\ge0$); $a(n)=(3n^2+5n+c_{n\\bmod 3})/3$ ($n\\ge1$); $s_3(n)=n^2+3n+1$ if $n>0$ and $3\\mid n$, else $n^2+3n+3$ ($n\\ge0$); $s_4(n)=(3n^2+13n+12+2(n\\bmod3))/3$ ($n\\ge0$); $s_5(0)=5$, $s_5(1)=13$, and for $n\\ge2$, $s_5(n)=(3n^2+17n+25-2((n-1)\\bmod 3))/3=a(n)+4n+7$.",
+      "correspondence": "The circle process `circleV` (V_0={a,b}, R=‖a-b‖, adjoin p with ‖p-u‖=‖p-v‖=R for distinct u,v ∈ V_n, retaining V_n) and `seedGrowth` (S_m(0)={(j,0):0≤j<m}, adjoin sites with two distinct D-neighbours) are defined from Section 1, not from the formulas; since D=-D, the encoding `q₁ - p ∈ axialDirs` is the same neighbour relation. Each clause of Theorem 1 is present with the source ranges: a(n)=s_2(n) for all n, Shannon's formula for 1≤n with c=(0,4,2) via `shannonC (n % 3)`, s_3 with the `0 < n ∧ 3 ∣ n` exception for all n, s_4 for all n, s_5(0)=5, s_5(1)=13, the s_5 closed form for n≥2 (the ℕ subtraction n-1 is exact there), and s_5(n)=a(n)+4n+7 for n≥2. The /3 formulas are read in ℚ, so there is no ℕ-division truncation. `ncard` is faithful because every V_n and S_m(n) is finite.",
+      "definitions": "Circle process: for distinct points $a\\ne b$ of the Euclidean plane (identified with $\\mathbb C$), $R=|a-b|$, $V_0=\\{a,b\\}$, $V_{n+1}=V_n\\cup\\{p: |p-u|=|p-v|=R$ for distinct $u,v\\in V_n\\}$, and $a(n)=|V_n|$. Lattice growth: axial coordinates $\\mathbb Z^2$, directions $D=\\{(1,0),(0,1),(-1,1),(-1,0),(0,-1),(1,-1)\\}$; $S_m(0)=\\{(j,0):0\\le j<m\\}$; $S_m(n+1)$ = $S_m(n)$ together with every site $p$ having at least two distinct neighbors $p+d$ ($d\\in D$) in $S_m(n)$; $s_m(n)=|S_m(n)|$. $(c_0,c_1,c_2)=(0,4,2)$.",
+      "hypotheses": "$a\\ne b$ only (any pair of distinct starting points).",
+      "reviewer": "site-review-CjnCetKMoJThki1oBV2epixPcgjom_FZt_kdC2pw00U",
+      "scope": "Original curated target direct-3b5c3ac09e30f09b04f61b1d / written-result only. Source classification and authors retained. No formal proof or new authorship is asserted.",
+      "source_statement": "Circle process: for distinct points $a\\ne b$ in the plane $\\mathbb C$, let $R=|a-b|$, $V_0=\\{a,b\\}$, $V_{n+1}=V_n\\cup\\{p:|p-u|=|p-v|=R \\text{ for distinct } u,v\\in V_n\\}$, and $a(n)=|V_n|$. Lattice growth: on $\\mathbb Z^2$ (axial coordinates) with directions $D=\\{(1,0),(0,1),(-1,1),(-1,0),(0,-1),(1,-1)\\}$, let $S_m(0)=\\{(j,0):0\\le j<m\\}$ and let $S_m(n+1)$ be $S_m(n)$ together with every site having at least two distinct neighbors $p+d$ ($d\\in D$) in $S_m(n)$; put $s_m(n)=|S_m(n)|$. Let $(c_0,c_1,c_2)=(0,4,2)$. Then for all distinct $a,b$: $a(n)=s_2(n)$ for all $n\\ge0$; for $n\\ge1$, $a(n)=(3n^2+5n+c_{n\\bmod 3})/3$. For all $n\\ge0$: $s_3(n)=n^2+3n+1$ if $n>0$ and $3\\mid n$, and $s_3(n)=n^2+3n+3$ otherwise; $s_4(n)=(3n^2+13n+12+2(n\\bmod 3))/3$. Finally $s_5(0)=5$, $s_5(1)=13$, and for $n\\ge2$, $s_5(n)=(3n^2+17n+25-2((n-1)\\bmod 3))/3=a(n)+4n+7$. (The Shannon formula is not claimed at $n=0$, where $a(0)=2$.)"
+    },
+    "dependencies": "Lemma lem:circle (circle intersections lie in the lattice), Theorem thm:shape (hexagon shape), and the counting of $Q_L$ and $C(n)$ in Section 4; direct counts $s_m(0)=m$, $s_m(1)=3m-2$.",
+    "domains": "$a,b\\in\\mathbb C$ (the Euclidean plane); $n\\in\\mathbb N$; counts are natural numbers, formulas with division by 3 are read in $\\mathbb Q$ (they are integers).",
+    "nonvacuity": "Any distinct $a,b$ (e.g. $0,1$) satisfy the hypothesis; the source lists $a(0)=2$, $a(1)=4$, $a(2)=8$, matching the formula at $n=1,2$.",
+    "preparer": "site-publication-ed326efb137362d84829602cfd562ac2637871a4",
+    "reviewer": "site-review-CjnCetKMoJThki1oBV2epixPcgjom_FZt_kdC2pw00U",
+    "source_sha256": "62b387b8f6a72065210f46fc62a8b6fcfecf0bc35fdc54bb34f629eb2d3826e4",
+    "target_digest": "54f06b2c4e2b758418f80eb898b6132bf27061ae9d2f1b8a1d0055711cd889ba"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Haobo Ma",
+      "Wenlin Zhang"
+    ],
+    "locator": "Manuscript lines 59–63, 66–68, 70–74, 37–41, 51–53",
+    "path": "README.md",
+    "prior_credit": "Proved by Haobo Ma and Wenlin Zhang. The formulas were conjectured by S. R. Shannon (A374338, 2024) and recorded by A. Markey (A400699–A400701, 2026); the five-seed relation was observed by H. Pfoertner; Xausa's zero-index correction for the three-seed formula is also used.",
+    "revision": "ed326efb137362d84829602cfd562ac2637871a4",
+    "sha256": "62b387b8f6a72065210f46fc62a8b6fcfecf0bc35fdc54bb34f629eb2d3826e4"
+  },
+  "source_digest": "62b387b8f6a72065210f46fc62a8b6fcfecf0bc35fdc54bb34f629eb2d3826e4",
+  "sources": {
+    "README.md": {
+      "sha256": "62b387b8f6a72065210f46fc62a8b6fcfecf0bc35fdc54bb34f629eb2d3826e4"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n-- Section 1 of note.tex: one step of the fixed-radius circle construction.\n-- V_{n+1} = V_n ∪ {p : |p-u| = |p-v| = R for distinct u,v ∈ V_n}; the plane is ℂ.\ndef circleStep (R : ℝ) (V : Set ℂ) : Set ℂ :=\n  V ∪ {p | ∃ u ∈ V, ∃ v ∈ V, u ≠ v ∧ ‖p - u‖ = R ∧ ‖p - v‖ = R}\n\n-- V_0 = {a, b}, R = |a - b|.\ndef circleV (a b : ℂ) : ℕ → Set ℂ\n  | 0 => {a, b}\n  | n + 1 => circleStep ‖a - b‖ (circleV a b n)\n\n-- The six axial directions D.\ndef axialDirs : Set (ℤ × ℤ) := {(1, 0), (0, 1), (-1, 1), (-1, 0), (0, -1), (1, -1)}\n\n-- Two-neighbor growth: retain S and adjoin each site with at least two distinct\n-- neighbors in S.\ndef growStep (S : Set (ℤ × ℤ)) : Set (ℤ × ℤ) :=\n  S ∪ {p | ∃ q₁ ∈ S, ∃ q₂ ∈ S, q₁ ≠ q₂ ∧ q₁ - p ∈ axialDirs ∧ q₂ - p ∈ axialDirs}\n\n-- S_m(0) = {(j,0) : 0 ≤ j < m}, S_m(n+1) = growStep (S_m(n)).\ndef seedGrowth (m : ℕ) : ℕ → Set (ℤ × ℤ)\n  | 0 => {p | ∃ j : ℕ, j < m ∧ p = ((j : ℤ), 0)}\n  | n + 1 => growStep (seedGrowth m n)\n\n-- s_m(n) = |S_m(n)|.\nnoncomputable def sCount (m n : ℕ) : ℕ := (seedGrowth m n).ncard\n\n-- (c_0, c_1, c_2) = (0, 4, 2)\ndef shannonC (r : ℕ) : ℚ := if r = 0 then 0 else if r = 1 then 4 else 2\n\ndef wishpool_target_prop : Prop :=\n  (∀ a b : ℂ, a ≠ b → ∀ n : ℕ,\n      (circleV a b n).ncard = sCount 2 n ∧\n      (1 ≤ n → ((circleV a b n).ncard : ℚ) =\n          (3 * (n : ℚ) ^ 2 + 5 * n + shannonC (n % 3)) / 3) ∧\n      (2 ≤ n → (sCount 5 n : ℚ) = (circleV a b n).ncard + 4 * n + 7)) ∧\n  (∀ n : ℕ, (sCount 3 n : ℤ) =\n      (n : ℤ) ^ 2 + 3 * n + (if 0 < n ∧ 3 ∣ n then 1 else 3)) ∧\n  (∀ n : ℕ, (sCount 4 n : ℚ) =\n      (3 * (n : ℚ) ^ 2 + 13 * n + 12 + 2 * ((n % 3 : ℕ) : ℚ)) / 3) ∧\n  sCount 5 0 = 5 ∧ sCount 5 1 = 13 ∧\n  (∀ n : ℕ, 2 ≤ n → (sCount 5 n : ℚ) =\n      (3 * (n : ℚ) ^ 2 + 17 * n + 25 - 2 * (((n - 1) % 3 : ℕ) : ℚ)) / 3)\n",
+    "state": "preparing",
+    "target_digest": "54f06b2c4e2b758418f80eb898b6132bf27061ae9d2f1b8a1d0055711cd889ba"
+  },
+  "target_id": "proposition"
+}
