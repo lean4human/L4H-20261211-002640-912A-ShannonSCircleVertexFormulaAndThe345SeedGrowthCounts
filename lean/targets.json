@@ -9,5 +9,34 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261211-002640-912A-ShannonSCircleVertexFormulaAndThe345SeedGrowthCounts",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "written-result",
+      "reading": {
+        "en": {
+          "statement": "Circle process: for distinct points $a\\ne b$ in the plane $\\mathbb C$, let $R=|a-b|$, $V_0=\\{a,b\\}$, $V_{n+1}=V_n\\cup\\{p:|p-u|=|p-v|=R \\text{ for distinct } u,v\\in V_n\\}$, and $a(n)=|V_n|$. Lattice growth: on $\\mathbb Z^2$ (axial coordinates) with directions $D=\\{(1,0),(0,1),(-1,1),(-1,0),(0,-1),(1,-1)\\}$, let $S_m(0)=\\{(j,0):0\\le j<m\\}$ and let $S_m(n+1)$ be $S_m(n)$ together with every site having at least two distinct neighbors $p+d$ ($d\\in D$) in $S_m(n)$; put $s_m(n)=|S_m(n)|$. Let $(c_0,c_1,c_2)=(0,4,2)$. Then for all distinct $a,b$: $a(n)=s_2(n)$ for all $n\\ge0$; for $n\\ge1$, $a(n)=(3n^2+5n+c_{n\\bmod 3})/3$. For all $n\\ge0$: $s_3(n)=n^2+3n+1$ if $n>0$ and $3\\mid n$, and $s_3(n)=n^2+3n+3$ otherwise; $s_4(n)=(3n^2+13n+12+2(n\\bmod 3))/3$. Finally $s_5(0)=5$, $s_5(1)=13$, and for $n\\ge2$, $s_5(n)=(3n^2+17n+25-2((n-1)\\bmod 3))/3=a(n)+4n+7$. (The Shannon formula is not claimed at $n=0$, where $a(0)=2$.)",
+          "title": "Shannon's circle-vertex formula and the 3-, 4-, 5-seed growth counts",
+          "value": "Shannon conjectured closed formulas for the number of vertices in the iterated circle-intersection construction (OEIS A374338). Markey recorded formulas for related three-, four- and five-seed counts (A400699–A400701), and Pfoertner observed a relation between the five-seed count and the circle count. The paper proves all of these.\n\nThe circle process is reduced to two-neighbor growth on the triangular lattice from two seeds (c2). The grown set is then described as a (strip-clipped) hexagon in sheared coordinates (c3, c4), and the lattice points of this hexagon are counted. Evaluating the counts for 2, 3, 4 and 5 seeds gives Shannon's formula and Markey's formulas, and comparing the 5-seed and 2-seed counts gives Pfoertner's relation."
+        },
+        "zh": {
+          "statement": "圆过程:对平面 $\\mathbb C$ 中不同的点 $a\\ne b$,令 $R=|a-b|$,$V_0=\\{a,b\\}$,$V_{n+1}=V_n\\cup\\{p:对 V_n 中某两个不同的点 u,v,有 |p-u|=|p-v|=R\\}$,并记 $a(n)=|V_n|$。格点增长:在 $\\mathbb Z^2$(轴坐标)上取方向集 $D=\\{(1,0),(0,1),(-1,1),(-1,0),(0,-1),(1,-1)\\}$,令 $S_m(0)=\\{(j,0):0\\le j<m\\}$,$S_m(n+1)$ 为 $S_m(n)$ 加上所有在 $S_m(n)$ 中至少有两个不同邻点 $p+d$($d\\in D$)的格点;记 $s_m(n)=|S_m(n)|$。设 $(c_0,c_1,c_2)=(0,4,2)$。则对任意不同的 $a,b$:对所有 $n\\ge0$ 有 $a(n)=s_2(n)$;对 $n\\ge1$ 有 $a(n)=(3n^2+5n+c_{n\\bmod 3})/3$。对所有 $n\\ge0$:当 $n>0$ 且 $3\\mid n$ 时 $s_3(n)=n^2+3n+1$,否则 $s_3(n)=n^2+3n+3$;$s_4(n)=(3n^2+13n+12+2(n\\bmod 3))/3$。最后,$s_5(0)=5$,$s_5(1)=13$,且对 $n\\ge2$ 有 $s_5(n)=(3n^2+17n+25-2((n-1)\\bmod 3))/3=a(n)+4n+7$。(Shannon 公式不对 $n=0$ 断言,因为 $a(0)=2$。)",
+          "title": "Shannon 圆顶点公式及 3、4、5 个种子的增长计数",
+          "value": "Shannon 猜想了迭代圆交点构造中顶点数的封闭公式(OEIS A374338)。Markey 记录了相关的三、四、五个种子的计数公式(A400699–A400701),Pfoertner 观察到五种子计数与圆计数之间的一个关系。本文证明了所有这些结论。\n\n先把圆过程化归为三角格上从两个种子出发的双邻点增长(c2);然后在剪切坐标下把增长所得集合刻画为(带条带截断的)六边形(c3、c4),并对该六边形中的格点计数。对 2、3、4、5 个种子计算即得 Shannon 公式和 Markey 公式,比较 5 种子与 2 种子的计数得到 Pfoertner 关系。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "locator": "Manuscript lines 59–63, 66–68, 70–74, 37–41, 51–53",
+        "path": "README.md",
+        "prior_credit": "Proved by Haobo Ma and Wenlin Zhang. The formulas were conjectured by S. R. Shannon (A374338, 2024) and recorded by A. Markey (A400699–A400701, 2026); the five-seed relation was observed by H. Pfoertner; Xausa's zero-index correction for the three-seed formula is also used.",
+        "revision": "ed326efb137362d84829602cfd562ac2637871a4",
+        "sha256": "62b387b8f6a72065210f46fc62a8b6fcfecf0bc35fdc54bb34f629eb2d3826e4"
+      },
+      "state": "preparing",
+      "target_digest": "54f06b2c4e2b758418f80eb898b6132bf27061ae9d2f1b8a1d0055711cd889ba"
+    }
+  }
 }
